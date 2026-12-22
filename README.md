@@ -100,6 +100,6 @@ cases instead of the full 24 combinations.
   if it is missing.
 - **Header icons** (gear, bell) have no accessible name, so they are clicked by position in
   `components/header.ts`.
-- **Not seen in the app while writing the tests:** the dialogs after "Delete", "Bulk Close",
-  "Bulk Delete" and "Update Position", the layout of the "Specified Date" picker's markup, and a
-  filled Positions History row. If a test fails in one of these places, check the locator first.
+- **Not seen in the app while writing the tests:** the layout of the "Specified Date" picker's markup
+  and a filled Positions History row. If a test fails in one of these places, check the locator
+  first.

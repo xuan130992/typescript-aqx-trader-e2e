@@ -55,6 +55,18 @@ export class TradePage {
   }
 
   /**
+   * After an order the app reloads the tables twice, and the second reload resets any edit or
+   * close dialog that is already open. That reload always ends with the positions request
+   * followed by the pending orders request.
+   */
+  private async waitForTablesRefresh(): Promise<void> {
+    await this.page.waitForResponse((response) => /\/order\/v1(\?|$)/.test(response.url()));
+    await this.page.waitForResponse((response) =>
+      /\/order\/v1\/pending(\?|$)/.test(response.url()),
+    );
+  }
+
+  /**
    * Places an order and returns its number once it is listed. With One-Click Trading the
    * confirmation dialog must not appear; otherwise its content is checked before confirming.
    */
@@ -65,14 +77,17 @@ export class TradePage {
     await this.selectSymbol(order.symbol);
     await this.orderForm.fill(order);
     const protection = await this.orderForm.protection();
-    await this.orderForm.submit();
 
     const { confirmation } = this.orderForm;
     if (!oneClick) {
+      await this.orderForm.submit();
       await expect(confirmation.root).toBeVisible();
       await expectOrderConfirmation(confirmation, order, protection);
-      await confirmation.submit('Confirm');
     }
+    await Promise.all([
+      this.waitForTablesRefresh(),
+      oneClick ? this.orderForm.submit() : confirmation.submit('Confirm'),
+    ]);
     const orderNo = await table.waitForNewOrder(known);
     if (oneClick) await expect(confirmation.root).toBeHidden();
     return { orderNo, ...protection };

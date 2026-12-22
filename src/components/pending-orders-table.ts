@@ -1,15 +1,21 @@
 import type { Page } from '@playwright/test';
-import { acceptPrompt, Dialog } from './dialogs';
+import { Dialog } from './dialogs';
 import { LiveTable } from './data-table';
 
 export type BulkDelete = 'All Orders' | 'Limit Orders' | 'Stop Orders';
 
 export class PendingOrdersTable extends LiveTable {
   readonly editDialog: Dialog;
+  private readonly editConfirmation: Dialog;
+  private readonly deleteDialog: Dialog;
+  private readonly bulkConfirmation: Dialog;
 
   constructor(page: Page) {
     super(page, /^Pending Orders \(\d+\)$/);
     this.editDialog = new Dialog(page, 'Edit Order');
+    this.editConfirmation = new Dialog(page, 'Order Confirmation');
+    this.deleteDialog = new Dialog(page, 'Confirm To Delete Order');
+    this.bulkConfirmation = new Dialog(page, 'Bulk Delete');
   }
 
   async modify(
@@ -21,16 +27,16 @@ export class PendingOrdersTable extends LiveTable {
     await fields.fill(fields.input('Price'), changes.price);
     await fields.fill(fields.protectionPrice('Stop Loss'), changes.stopLoss);
     await fields.fill(fields.protectionPrice('Take Profit'), changes.takeProfit);
-    await this.editDialog.submit('Confirm');
+    await this.editDialog.submit('Confirm', this.editConfirmation);
   }
 
   async delete(orderNo: string): Promise<void> {
     await this.clickAction(orderNo, 'Delete');
-    await acceptPrompt(this.page);
+    await this.deleteDialog.submit('Confirm');
   }
 
   async bulkDelete(option: BulkDelete): Promise<void> {
     await this.chooseBulkAction('Bulk Delete', option);
-    await acceptPrompt(this.page);
+    await this.bulkConfirmation.submit('Confirm');
   }
 }
