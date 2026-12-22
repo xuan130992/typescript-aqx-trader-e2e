@@ -26,9 +26,13 @@ export class PositionsTable extends LiveTable {
   async close(orderNo: string, volume?: number): Promise<void> {
     await this.clickAction(orderNo, 'Close');
     await expect(this.closeDialog.root).toContainText(orderNo);
-    if (volume === undefined) {
+    // Until the symbol details have loaded, "Max" fills in 0, and loading then clears the field.
+    // Repeat "Max" until the dialog accepts it; only then is it safe to type another volume.
+    await expect(async () => {
       await this.closeDialog.button('Max').click();
-    } else {
+      await expect(this.closeDialog.button('Confirm')).toBeEnabled({ timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
+    if (volume !== undefined) {
       const { fields } = this.closeDialog;
       await fields.fill(fields.input('Volume'), volume);
     }
