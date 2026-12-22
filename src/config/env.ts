@@ -9,7 +9,7 @@ export const STORAGE_STATE = path.join(ROOT, '.auth/user.json');
 function required(name: string): string {
   const value = process.env[name];
   if (!value) {
-    throw new Error(`Missing ${name}. Copy .env.example to .env and fill it in.`);
+    throw new Error(`Missing ${name}. Add it to .env, see "Run" in the README.`);
   }
   return value;
 }

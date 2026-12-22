@@ -9,7 +9,26 @@ Requires Node.js 20.19 or newer.
 ```bash
 npm install
 npx playwright install chromium
-cp .env.example .env      # then fill in AQX_ACCOUNT_ID and AQX_PASSWORD
+```
+
+Create a file named `.env` in the project root with your demo account. Never commit it.
+
+```ini
+AQX_ACCOUNT_ID=your-account-id
+# Keep the single quotes: the password may contain $ or #
+AQX_PASSWORD='your-password'
+
+# Optional, shown with their defaults
+BASE_URL=https://aqxtrader.aquariux.com
+SYMBOL=EURUSD
+VOLUME=0.1
+# Set to true to run even when the FX market is expected to be closed (weekend)
+IGNORE_MARKET_HOURS=false
+```
+
+Then run the tests:
+
+```bash
 npm test
 ```
 
